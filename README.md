@@ -1,97 +1,113 @@
 # Screenshot Rescue
 
-Find a screenshot by meaning, visible text, or an exact rupee amount. A laptop or self-hosted server web app, not a chatbot.
+Screenshot Rescue is a web app for finding screenshots by what they contain, rather than by their filenames. Import a collection of screenshots, then search using a description, words visible in the image, or an exact Indian rupee amount.
 
-## Oracle ARM64 server (8 GB RAM / 2 OCPUs)
+It runs on a laptop or a self-hosted server and opens in a browser. Results are the screenshots themselves, with extracted text available for inspection. The app does not generate answers or act as a chatbot.
 
-Read **ORACLE_DEPLOY.md**. Deployment scripts target Ubuntu 24.04 ARM64 with Python 3.12 (3.13 also accepted). Use a fresh `.venv-linux`, not the Windows environment. Default runtime is a single process with two numerical threads and one indexing worker. The server is accessed through an authenticated SSH tunnel; public hosting/authentication is out of scope.
+## The problem it solves
 
-```bash
-bash deploy/setup-oracle.sh --check
-bash deploy/setup-oracle.sh
-bash deploy/start-oracle.sh
-```
+Screenshots are easy to save and difficult to find later. A payment confirmation, an error message, or a useful interface reference can disappear among files with names that say nothing about their contents. You may remember the amount you paid, the problem shown on screen, or the appearance of a page without remembering when you saved it.
 
-For a lower-memory OCR-only fallback, set `RESCUE_SEMANTIC=0` in the trusted `deploy/server.env` file before setup/start. This skips embedding dependencies when using `requirements-ocr.txt` and disables visual/semantic search. Full setup also installs torchvision from the official CPU wheel index. On server deployments screenshots leave the laptop and are stored/processed on the server. **Actual Oracle execution is not verified.**
+Screenshot Rescue makes an imported collection searchable using those details. You do not have to rename every file or manually tag it before searching.
 
+## Practical use cases
 
-## Run on this laptop
+These are examples of how the app can be used, not claims of measured accuracy or existing customer deployments.
 
-1. Double-click **START.bat** in this folder.
-2. Open **http://127.0.0.1:8765** if the browser does not open automatically.
-3. Wait for the model indicator to become ready before importing for visual/semantic search.
-4. Drop PNG, JPEG, or WebP screenshots into the import area.
-5. Wait for indexing, then search. Keep the terminal window open while presenting.
+- Find a saved payment confirmation by searching `payment INR 850`. The amount constraint checks for a currency-marked value in the extracted text rather than treating any occurrence of `850` as a payment amount.
+- Recover a screenshot of a development problem with a query such as `Python installation error`, even when you cannot remember the filename or the exact error wording.
+- Look through saved UI references with a visual description such as `dark interface with purple buttons`.
+- Retrieve a restaurant receipt or flight reservation by describing the document, then open the image to check its details.
 
-All project-owned code, environment, caches, models, demo images, and imported data live under `E:\hackthon jai bharath screenshot`.
+The intended workflow is personal retrieval from a small screenshot collection. It is not a payment verification system, an accounting tool, or an automatic connection to your phone's gallery.
 
-## Demo (about two minutes)
+## How you use it
 
-Generate fictional samples if needed:
+1. Start the app and open its browser interface.
+2. Wait for the model indicator to become ready before importing screenshots for semantic search.
+3. Drag PNG, JPEG, or WebP files into the import area.
+4. Let the background worker extract text and build the search index.
+5. Search, browse the matching thumbnails, and open a result to inspect the saved image and its extracted text.
 
-```bat
-.venv\Scripts\python.exe create_demo.py
-```
+You can delete imported screenshots and retry failed indexing jobs. Uploading the exact same file again is detected as a duplicate.
 
-Import the six files in `demo-screenshots` (the images explicitly say synthetic demo). Try:
+## How it is implemented
 
-- `Python installation error`
-- `payment INR 850`
-- `dark interface with purple buttons`
-- `a restaurant receipt`
-- `a flight reservation`
+### Browser interface and API
 
-Open a result, inspect its extracted text and original image, then delete an item. Upload a duplicate to demonstrate duplicate detection. Use your own non-sensitive real screenshots for the main demonstration; synthetic examples are only a fallback.
+FastAPI serves both the API and a plain HTML, CSS, and JavaScript interface. There is no frontend build step. By default, the app listens on `127.0.0.1:8765`.
 
-## Search modes
+### Import and indexing
 
-- **Hybrid:** reciprocal-rank fusion of image embeddings, OCR-text embeddings, and keyword matches.
-- **Exact/text:** token-based OCR/filename matching; not a quoted-phrase or full-string-only search.
-- **Semantic:** image and OCR text embeddings without keyword ranking.
-- **Amount:** an explicit INR/₹/Rs amount in the query, or the amount field, constrains results to currency-marked OCR candidates. An arbitrary matching number is not enough. OCR may miss the marker; verify the image itself.
+For each uploaded screenshot, the app:
 
-Semantic retrieval returns nearest candidates, not proof that a relevant screenshot exists. Rank is not a probability. Imported dates are upload times, not transaction dates or capture dates.
+1. Computes a SHA-256 hash of the uploaded bytes to detect identical files.
+2. Validates and decodes the image, saves a PNG copy without the original metadata, and creates a JPEG thumbnail.
+3. Queues the screenshot for background processing.
+4. Uses RapidOCR with ONNX Runtime to extract visible text.
+5. Uses EmbeddingGemma 2 to create embeddings of the image and, when text is available, its OCR text.
+6. Stores metadata, extracted text, and normalized float32 vectors in SQLite.
 
-## Implementation
+The embedding model runs on the CPU in float32, with audio disabled, and loads from `models/embeddinggemma-2`. OCR model files live under `models/ocr`.
 
-- FastAPI serves the app and API on localhost port 8765.
-- Plain HTML/CSS/JavaScript interface avoids a frontend build step for the short deadline.
-- EmbeddingGemma 2 is loaded from `models/embeddinggemma-2`, CPU float32, with audio disabled.
-- RapidOCR/ONNX Runtime performs OCR. Its model files are stored under `models/ocr`.
-- SQLite stores metadata, OCR text, and normalized float32 vectors together so they persist across restart.
-- Originals are decoded and saved as PNG without original metadata; previews are JPEG thumbnails. Visible image content is retained, but original file bytes/EXIF are not.
-- Byte-identical input uploads are deduplicated by SHA-256. Re-encoded copies are not deduplicated.
-- Indexing runs one job at a time in the background. Queued jobs resume after restart. Failed jobs can be retried.
+A single background worker processes indexing jobs one at a time. The saved index persists across restarts, and unfinished queued work resumes when the app starts again. Because duplicate detection uses the original upload bytes, a resized or re-encoded copy of the same image is not necessarily detected as a duplicate.
 
-## Limits and privacy
+### Search and ranking
 
-- Designed for a small hackathon collection, not a production photo library.
-- Maximum 100 images/batch, 20 MB/image, 25 megapixels/image, 150 MB/request.
-- CPU indexing can take time. Large batches queue behind one another.
-- OCR is best suited to clear text. Tiny, blurry, handwritten, and non-English text may fail.
-- No accounts, cloud sync, generative answers, phone gallery integration, or natural-language date interpretation.
-- Backend binds only to 127.0.0.1 and rejects cross-origin requests. Do not publish it through a tunnel without adding authentication.
-- The app loads embeddings with offline-only flags. First OCR setup may need network downloads. Install dependencies and initialize OCR before disconnecting.
-- No screenshot/query request bodies are logged by this application. The local database and files are **not encrypted**. This is not a forensic secure-erasure tool; filesystem backups and SSD remnants are outside its control.
-- Deleting removes the saved image, thumbnail, metadata, text, and vectors. Deletion during active indexing is rejected until processing finishes.
-- An exhaustive offline/network audit and large retrieval benchmark are deliberately out of scope for the deadline. Do not claim independently audited privacy or a measured retrieval accuracy percentage.
+The app supports three retrieval modes and an optional rupee-amount constraint:
 
-## Essential check only
+- Hybrid search combines image similarity, OCR-text similarity, and keyword matches using reciprocal-rank fusion.
+- Exact/text search uses token-based keyword ranking over OCR text and filenames. Despite the interface label, it is not strict quoted-phrase matching.
+- Semantic search compares a query embedding with stored image and OCR-text embeddings to find related content without requiring identical wording.
+- Amount filtering applies when a query includes an explicit `INR`, `₹`, or `Rs` amount, or when you fill in the amount field. It restricts results to screenshots whose OCR text contains the matching currency-marked amount.
 
-With the app running:
+Keyword retrieval uses a BM25-style scoring function. Semantic retrieval compares normalized vectors using dot products. SQLite stores the vectors alongside screenshot records; the app does not require a separate vector database.
 
-```bat
-.venv\Scripts\python.exe smoke_test.py
-```
+Semantic results are nearest candidates, not proof that a relevant screenshot exists. Ranking is not a confidence percentage. Amount matching also depends on OCR reading both the number and its currency marker correctly, so inspect the image before relying on it.
 
-This exercises one generated image: upload, duplicate detection, real OCR, text retrieval, correct/wrong amount isolation, and deletion. It does not run a large benchmark or claim real-world accuracy.
+## Running the app
 
-## Reinstall dependencies if needed
+### On the existing Windows laptop setup
 
-Use the existing Python 3.13 environment:
+Double-click `START.bat`, then open `http://127.0.0.1:8765` if the browser does not open automatically. Keep the terminal window open while using the app.
 
-```bat
-.venv\Scripts\python.exe -m pip install --cache-dir .cache\pip -r requirements.txt
-```
+This assumes the project's Python environment, dependencies, and model files are already installed. See `README.md` for the existing environment's dependency reinstall command.
 
-These are direct dependency pins from the local environment, **not** a fully resolved or ARM-tested lock. ARM setup resolves transitive dependencies on the server and stops if binary wheels are unavailable. The downloaded embedding model is already in the project; do not redownload it unless missing or corrupted. `PROJECT_PHASES.md` now prioritizes the Oracle deployment and minimal demo checks.
+### On a self-hosted server
+
+Deployment scripts target Ubuntu 24.04 ARM64 on an Oracle server with 8 GB RAM and 2 OCPUs. They use a separate Linux virtual environment and default to one application process, two numerical threads, and one indexing worker.
+
+See `ORACLE_DEPLOY.md` for setup and authenticated SSH-tunnel access. An OCR-only fallback can disable semantic retrieval with `RESCUE_SEMANTIC=0` when memory is limited.
+
+Actual execution on Oracle is not verified. These deployment scripts should not be presented as a tested production deployment.
+
+## Data handling and privacy
+
+On a laptop, screenshots and their search index are stored and processed on that laptop. With server deployment, screenshots leave the laptop and are stored and processed on the server.
+
+- The embedding model loads with offline-only flags. Initial dependency installation and OCR model setup may require downloads.
+- The application does not log screenshot or query request bodies, but its saved files and SQLite database are not encrypted.
+- Saved images retain visible content, not the original uploaded bytes or EXIF metadata. Do not use the app as a byte-preserving archive.
+- Deleting an item removes its saved image, thumbnail, metadata, OCR text, and vectors. Deletion is blocked while that image is actively being indexed.
+- Deletion is not forensic secure erasure and does not remove external backups or guarantee removal of SSD remnants.
+- The backend binds to localhost and rejects cross-origin requests. There are no user accounts or built-in authentication. Do not expose it publicly without adding authentication and reviewing the deployment's security.
+
+The project has not undergone an exhaustive offline/network audit or an independent privacy audit.
+
+## Scope and limitations
+
+Screenshot Rescue is a hackathon-scale prototype for small collections, not a production photo library.
+
+Imports are limited to 100 images per batch, 20 MB per image, 25 megapixels per image, and 150 MB per request. CPU indexing can take time, and batches queue behind one another.
+
+OCR works best with clear text. Tiny, blurry, handwritten, or non-English text may not be read reliably. Imported dates represent upload times, not screenshot capture dates or transaction dates.
+
+The app does not include cloud sync, phone gallery integration, generative answers, or natural-language date interpretation. No large real-world retrieval benchmark or measured accuracy percentage is claimed.
+
+## Trying the demo
+
+The repository includes synthetic screenshots for a repeatable demonstration. To regenerate them in the existing Windows environment, run `.venv\Scripts\python.exe create_demo.py`, then import the images from `demo-screenshots`.
+
+Example searches include `Python installation error`, `payment INR 850`, `dark interface with purple buttons`, `a restaurant receipt`, and `a flight reservation`. The samples are explicitly fictional; use your own non-sensitive screenshots to evaluate whether the app fits your collection.
+
+With the app running, `.venv\Scripts\python.exe smoke_test.py` exercises upload, duplicate detection, OCR, text search, amount isolation, and deletion using one generated image. It is a functional smoke test, not a retrieval accuracy benchmark.
