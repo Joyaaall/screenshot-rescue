@@ -1,0 +1,187 @@
+{
+  "positive": [
+    {
+      "id": "q01",
+      "query": "Python cannot import the requests module",
+      "relevant_ids": [
+        "s01",
+        "s02"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q02",
+      "query": "ModuleNotFoundError: No module named 'requests'",
+      "relevant_ids": [
+        "s01",
+        "s02"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q03",
+      "query": "Database connection refused on localhost port 5432",
+      "relevant_ids": [
+        "s03"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q04",
+      "query": "Permission denied: /var/log/demo/app.log",
+      "relevant_ids": [
+        "s04"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q05",
+      "query": "JavaScript error caused by a missing closing parenthesis",
+      "relevant_ids": [
+        "s05"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q06",
+      "query": "A terminal showing a successful production build",
+      "relevant_ids": [
+        "s06"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q07",
+      "query": "Demo Market receipt with TOTAL INR 842.00",
+      "relevant_ids": [
+        "s07"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q08",
+      "query": "Demo Market receipt with TOTAL INR 824.00",
+      "relevant_ids": [
+        "s08"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q09",
+      "query": "Cafe receipt for two cappuccinos and a sandwich",
+      "relevant_ids": [
+        "s09"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q10",
+      "query": "Hardware shop receipt for batteries and a USB cable",
+      "relevant_ids": [
+        "s10"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q11",
+      "query": "Successful payment of INR 1,250.00 to Demo Studio",
+      "relevant_ids": [
+        "s11",
+        "s12"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q12",
+      "query": "Successful payment of INR 125.00 to Demo Studio",
+      "relevant_ids": [
+        "s13"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q13",
+      "query": "Successful payment of INR 12,500.00 to Demo Studio",
+      "relevant_ids": [
+        "s14"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q14",
+      "query": "Failed payment of INR 1,250.00 to Demo Studio",
+      "relevant_ids": [
+        "s15"
+      ],
+      "kind": "exact"
+    },
+    {
+      "id": "q15",
+      "query": "Successful transfer to Demo Cafe for INR 320.00",
+      "relevant_ids": [
+        "s16"
+      ],
+      "kind": "semantic"
+    },
+    {
+      "id": "q16",
+      "query": "Project dashboard with a purple left sidebar and three white cards",
+      "relevant_ids": [
+        "s17"
+      ],
+      "kind": "visual"
+    },
+    {
+      "id": "q17",
+      "query": "Orange landing page with a centered hero and two buttons",
+      "relevant_ids": [
+        "s18"
+      ],
+      "kind": "visual"
+    },
+    {
+      "id": "q18",
+      "query": "Dark analytics dashboard with a teal chart and four metric tiles",
+      "relevant_ids": [
+        "s19"
+      ],
+      "kind": "visual"
+    },
+    {
+      "id": "q19",
+      "query": "Project cards under a purple top navigation bar, without a sidebar",
+      "relevant_ids": [
+        "s20"
+      ],
+      "kind": "visual"
+    },
+    {
+      "id": "q20",
+      "query": "Black and white editorial website with a large serif headline",
+      "relevant_ids": [
+        "s21"
+      ],
+      "kind": "visual"
+    },
+    {
+      "id": "q21",
+      "query": "Project dashboard with an orange left sidebar",
+      "relevant_ids": [
+        "s22"
+      ],
+      "kind": "visual"
+    }
+  ],
+  "negative": [
+    {
+      "id": "n01",
+      "query": "A medical chest X-ray showing a fractured rib",
+      "relevant_ids": []
+    },
+    {
+      "id": "n02",
+      "query": "A flight boarding pass from Tokyo to Paris with seat 18A",
+      "relevant_ids": []
+    }
+  ]
+}

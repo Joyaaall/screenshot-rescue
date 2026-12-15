@@ -1,0 +1,175 @@
+{
+  "dataset_type": "synthetic_ui_fixtures",
+  "disclosure": "Entirely synthetic UI test images drawn with Pillow; not real user screenshots. All names, transactions and content are fictional. Labels are predeclared before retrieval; this is not a natural-screenshot benchmark.",
+  "metadata_usage": "Descriptions, categories, variant names and relevance labels are human-only. Embedding inputs must contain images and/or their OCR only.",
+  "items": [
+    {
+      "id": "s01",
+      "file": "images/s01.png",
+      "category": "terminal",
+      "description": "Missing requests dependency in Python",
+      "variant": "module"
+    },
+    {
+      "id": "s02",
+      "file": "images/s02.png",
+      "category": "terminal",
+      "description": "Near duplicate missing requests dependency with another prompt",
+      "variant": "module_alt"
+    },
+    {
+      "id": "s03",
+      "file": "images/s03.png",
+      "category": "terminal",
+      "description": "PostgreSQL connection refused on local port 5432",
+      "variant": "connection"
+    },
+    {
+      "id": "s04",
+      "file": "images/s04.png",
+      "category": "terminal",
+      "description": "Permission denied writing an application log",
+      "variant": "permission"
+    },
+    {
+      "id": "s05",
+      "file": "images/s05.png",
+      "category": "terminal",
+      "description": "JavaScript syntax error with missing closing parenthesis",
+      "variant": "syntax"
+    },
+    {
+      "id": "s06",
+      "file": "images/s06.png",
+      "category": "distractor",
+      "description": "Successful terminal build, not an error",
+      "variant": "build"
+    },
+    {
+      "id": "s07",
+      "file": "images/s07.png",
+      "category": "receipt",
+      "description": "Market receipt total INR 842.00",
+      "variant": "market"
+    },
+    {
+      "id": "s08",
+      "file": "images/s08.png",
+      "category": "receipt",
+      "description": "Near duplicate market receipt with total INR 824.00",
+      "variant": "market_wrong"
+    },
+    {
+      "id": "s09",
+      "file": "images/s09.png",
+      "category": "receipt",
+      "description": "Cafe receipt for two cappuccinos and a sandwich",
+      "variant": "cafe"
+    },
+    {
+      "id": "s10",
+      "file": "images/s10.png",
+      "category": "receipt",
+      "description": "Blurred hardware receipt with batteries and cable",
+      "variant": "hardware"
+    },
+    {
+      "id": "s11",
+      "file": "images/s11.png",
+      "category": "payment",
+      "description": "Successful INR 1,250.00 transfer to Demo Studio",
+      "variant": "pay"
+    },
+    {
+      "id": "s12",
+      "file": "images/s12.png",
+      "category": "payment",
+      "description": "Near duplicate INR 1,250.00 success with alternate layout",
+      "variant": "pay_alt"
+    },
+    {
+      "id": "s13",
+      "file": "images/s13.png",
+      "category": "payment",
+      "description": "Wrong amount: successful INR 125.00 to Demo Studio",
+      "variant": "pay_small"
+    },
+    {
+      "id": "s14",
+      "file": "images/s14.png",
+      "category": "payment",
+      "description": "Wrong amount: successful INR 12,500.00 to Demo Studio",
+      "variant": "pay_large"
+    },
+    {
+      "id": "s15",
+      "file": "images/s15.png",
+      "category": "payment",
+      "description": "Failed INR 1,250.00 transfer to Demo Studio",
+      "variant": "pay_failed"
+    },
+    {
+      "id": "s16",
+      "file": "images/s16.png",
+      "category": "payment",
+      "description": "Successful INR 320.00 transfer to Demo Cafe",
+      "variant": "pay_cafe"
+    },
+    {
+      "id": "s17",
+      "file": "images/s17.png",
+      "category": "website",
+      "description": "Purple left sidebar and white three-card project dashboard",
+      "variant": "sidebar"
+    },
+    {
+      "id": "s18",
+      "file": "images/s18.png",
+      "category": "website",
+      "description": "Orange centered landing page hero with two call-to-action buttons",
+      "variant": "hero"
+    },
+    {
+      "id": "s19",
+      "file": "images/s19.png",
+      "category": "website",
+      "description": "Dark dashboard with teal chart and four metric tiles",
+      "variant": "analytics"
+    },
+    {
+      "id": "s20",
+      "file": "images/s20.png",
+      "category": "website",
+      "description": "Purple top navigation above three project cards, no sidebar",
+      "variant": "topnav"
+    },
+    {
+      "id": "s21",
+      "file": "images/s21.png",
+      "category": "website",
+      "description": "Monochrome two-column editorial site with oversized serif heading",
+      "variant": "editorial"
+    },
+    {
+      "id": "s22",
+      "file": "images/s22.png",
+      "category": "website",
+      "description": "Orange left sidebar project dashboard; visual distractor",
+      "variant": "orange_sidebar"
+    },
+    {
+      "id": "s23",
+      "file": "images/s23.png",
+      "category": "distractor",
+      "description": "Calendar week grid with fictional planning appointments",
+      "variant": "calendar"
+    },
+    {
+      "id": "s24",
+      "file": "images/s24.png",
+      "category": "distractor",
+      "description": "Schematic city map with park, roads and three pins",
+      "variant": "map"
+    }
+  ]
+}

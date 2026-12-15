@@ -1,0 +1,9 @@
+# Direct dependency pins present in the local build, not an ARM-tested lock.
+# Ubuntu 24.04 ARM64, Python 3.12 or 3.13. Binary wheels only in setup script.
+-r requirements-ocr.txt
+torch==2.15.0
+transformers==5.27.1
+sentence-transformers==6.3.0
+# Torchvision is installed separately from the official CPU wheel index by setup.
+# PyPI does not provide the required ARM64 torchvision wheel at this pin.
+safetensors==0.8.0

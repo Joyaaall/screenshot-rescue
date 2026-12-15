@@ -1,0 +1,9 @@
+# OCR-only mode: no torch, transformers, or embedding model required.
+# Direct pins; transitive dependencies resolved on target platform.
+fastapi==0.168.1
+uvicorn==0.57.0
+python-multipart==0.0.34
+pillow==13.0.0
+numpy==2.5.5
+rapidocr==3.10.1
+onnxruntime==1.32.0

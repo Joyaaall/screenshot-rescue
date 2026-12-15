@@ -1,0 +1,10 @@
+.venv/
+.venv-linux/
+deploy/server.env
+screenshot-rescue-oracle*.zip
+.cache/
+models/
+data/
+__pycache__/
+*.pyc
+*.log
